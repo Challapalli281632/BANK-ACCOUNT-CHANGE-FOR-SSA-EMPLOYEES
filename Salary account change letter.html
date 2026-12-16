@@ -1,0 +1,486 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Salary account change letter</title>
+<meta name="claude:search" content="A form that writes a formal request letter to change the bank account where a government employee's salary is credited. Fill in names, bank branch, account number, IFSC and beneficiary number, watch the letter update beside the form, then download it as a PDF. Resembles an Indian office letter generator for a salary account change.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* Layout: form column on the left, live A4-style letter on the right; stacks on phones. */
+:root {
+  --bg: #f1f4f7;
+  --panel: #ffffff;
+  --fg: #17212b;
+  --muted: #566372;
+  --line: #d3dae2;
+  --accent: #1d4e89;
+  --accent-fg: #ffffff;
+  --focus: #c26a00;
+  --field: #ffffff;
+  --warn-bg: #fff2dc;
+  --warn-fg: #8a4300;
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-letter: "Times New Roman", Times, "Liberation Serif", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11171d;
+    --panel: #19212a;
+    --fg: #e7ecf1;
+    --muted: #9aa7b4;
+    --line: #2c3945;
+    --accent: #7db0ea;
+    --accent-fg: #0c1927;
+    --focus: #f0a63a;
+    --field: #131a21;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11171d;
+  --panel: #19212a;
+  --fg: #e7ecf1;
+  --muted: #9aa7b4;
+  --line: #2c3945;
+  --accent: #7db0ea;
+  --accent-fg: #0c1927;
+  --focus: #f0a63a;
+  --field: #131a21;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 4px; text-wrap: balance; }
+.lede { margin: 0 0 22px; color: var(--muted); max-width: 60ch; }
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 880px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+fieldset {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 14px 16px 16px;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+legend { font-weight: 600; padding: 0 6px; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; color: var(--muted); min-width: 0; }
+input, select {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 10px;
+  width: 100%;
+  min-width: 0;
+}
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.hint { font-size: 0.78rem; color: var(--muted); margin: -4px 0 0; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+button.primary {
+  font: inherit;
+  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+#status { min-height: 1.4em; font-size: 0.85rem; color: var(--muted); margin: 0; }
+.preview { min-width: 0; }
+.preview h2 { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.scroller { overflow: hidden; }
+.paper {
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-letter);
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 60px 66px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 6px 24px rgba(10, 20, 30, 0.12);
+  width: 794px;
+  min-height: 1123px;
+  transform-origin: top left;
+}
+
+.paper p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.paper .right { text-align: right; }
+.paper .center { text-align: center; }
+.paper .addr { display: flex; justify-content: space-between; gap: 20px; }
+.paper .addr p { min-width: 0; max-width: 58%; }
+.paper .addr p:last-child { text-align: left; max-width: none; white-space: nowrap; flex: 0 0 auto; }
+.paper .subj { display: flex; gap: 0.4em; }
+.paper .subj strong:first-child { flex: 0 0 auto; white-space: nowrap; overflow-wrap: normal; }
+.paper .subj strong:last-child { flex: 1 1 0; min-width: 0; }
+.paper .addr { font-size: 17px; line-height: 1.45; }
+.paper .addr p:first-child { max-width: none; white-space: nowrap; flex: 0 0 auto; }
+.paper .date { margin: 28px 0 0; }
+.paper .para { text-align: justify; }
+.paper table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 0.95em; }
+.paper th, .paper td { border: 1px solid #777; padding: 5px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.paper th { background: #e8ecf1; }
+.ph { background: var(--warn-bg); color: var(--warn-fg); padding: 0 2px; border-radius: 2px; }
+.sig-gap { height: 26px; }
+@media (prefers-reduced-motion: no-preference) { button.primary { transition: opacity 0.15s; } }
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  .wrap { max-width: none; padding: 0; }
+  h1, .lede, .preview h2, .grid > div:first-child { display: none !important; }
+  .grid { display: block; }
+  .scroller { overflow: visible; height: auto !important; }
+  .paper { transform: none !important; width: 210mm; min-height: 297mm; border: 0; border-radius: 0; box-shadow: none; padding: 20mm 22mm; }
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+
+<div class="wrap">
+  <h1>Salary account change letter</h1>
+  <p class="lede">Enter your details, check the letter on the right, then download it as a PDF. Anything left blank shows in brackets.</p>
+
+  <div class="grid">
+    <div>
+      <form id="f" autocomplete="off">
+        <fieldset>
+          <legend>Your details</legend>
+          <label for="name">Full name<input id="name" value="Varre Venkata Saikumar"></label>
+          <label for="desig">Designation
+            <select id="desig">
+              <option>Data Entry Operator</option>
+              <option selected>MIS Coordinator</option>
+              <option>CRMT</option>
+              <option>Messenger</option>
+              <option>PTI</option>
+              <option>Mandal Level Accountant</option>
+            </select>
+          </label>
+          <label for="office">Working office<input id="office" placeholder="e.g. MEO Office Challapalli"></label>
+          <p class="hint">Examples: MEO Office Challapalli, ZPHS Plus Puritigadda, ZPHS Challapalli, ZPHS Mangalapuram</p>
+          <label for="mandal">Mandal<input id="mandal" value="Challapalli"></label>
+          <label for="ben">Beneficiary code (Employee ID)<input id="ben" placeholder="e.g. 1234567"></label>
+          <label for="phone">Phone number (optional)<input id="phone" inputmode="tel"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Letter</legend>
+          <label for="date">Date<input id="date" type="date"></label>
+          <label for="month">Change effective from<input id="month" value="December 2026"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Existing account</legend>
+          <label for="oldBank">Bank name<input id="oldBank" value="Union Bank of India"></label>
+          <label for="oldBranch">Branch<input id="oldBranch"></label>
+          <label for="oldAcc">Account number<input id="oldAcc" inputmode="numeric"></label>
+          <label for="oldIfsc">IFSC code<input id="oldIfsc" autocapitalize="characters"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>New account</legend>
+          <label for="newBank">Bank name<input id="newBank" value="Axis Bank"></label>
+          <label for="newBranch">Branch<input id="newBranch"></label>
+          <label for="newAcc">Account number<input id="newAcc" inputmode="numeric"></label>
+          <label for="newIfsc">IFSC code<input id="newIfsc" autocapitalize="characters"></label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="button" id="dl" class="primary">Download PDF</button>
+          <p id="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+
+    <section class="preview" aria-label="Letter preview">
+      <h2>Letter preview</h2>
+      <div class="scroller"><div class="paper" id="paper"></div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  var IDS = ['name','desig','office','mandal','ben','phone','date','month','oldBank','oldBranch','oldAcc','oldIfsc','newBank','newBranch','newAcc','newIfsc'];
+  var el = {};
+  IDS.forEach(function (id) { el[id] = document.getElementById(id); });
+  var paper = document.getElementById('paper');
+  var btn = document.getElementById('dl');
+  var statusEl = document.getElementById('status');
+  var downloads = null;
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  var now = new Date();
+  el.date.value = now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+
+  function v(id, label) {
+    var s = el[id].value.trim();
+    return s || '[' + label + ']';
+  }
+  function dateText() {
+    var p = el.date.value.split('-');
+    if (p.length !== 3) return '[Date]';
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function model() {
+    var name = v('name', 'Your name');
+    var desig = v('desig', 'Designation');
+    var mandal = v('mandal', 'Mandal');
+    var office = v('office', 'Working office');
+    var ben = v('ben', 'Employee ID');
+    var indent = { css: '3em', frac: 0, pt: 36 };
+    var month = v('month', 'Month and year');
+    var oldBank = v('oldBank', 'Existing bank');
+    var newBank = v('newBank', 'New bank');
+    var sig = ['', '', name, desig + ',', office + ',', mandal + ' Mandal.'];
+    if (el.ben.value.trim()) sig.push('Employee ID: ' + el.ben.value.trim());
+    if (el.phone.value.trim()) sig.push('Phone: ' + el.phone.value.trim());
+    return {
+      from: ['From,', name + ',', desig + ',', office + ',', mandal + ' Mandal.'],
+      indent: indent,
+      date: 'Date: ' + dateText(),
+      to: ['To,', 'The Additional Project Coordinator,', 'Samagra Siksha, Krishna District,', 'Machilipatnam.'],
+      through: 'Through: Proper Channel',
+      subject: 'Subject: Request for change of salary account from ' + month + ' onwards, from ' + oldBank + ' to ' + newBank,
+      salutation: 'Respected Sir/Madam,',
+      p1: 'I, ' + name + ', am working as ' + desig + ' in ' + office + ', ' + mandal + ' Mandal. My salary is currently credited to my ' + oldBank + ' account. I respectfully request you to change my salary account to my ' + newBank + ' account, with effect from the month of ' + month + ' onwards. The details of both accounts are given below.',
+      rows: [
+        ['Detail', 'Existing account', 'New account'],
+        ['Account holder name', name, name],
+        ['Bank name', oldBank, newBank],
+        ['Branch', v('oldBranch', 'Branch'), v('newBranch', 'Branch')],
+        ['Account number', v('oldAcc', 'Account number'), v('newAcc', 'Account number')],
+        ['IFSC code', v('oldIfsc', 'IFSC').toUpperCase(), v('newIfsc', 'IFSC').toUpperCase()],
+        ['Beneficiary code (Employee ID)', ben, ben]
+      ],
+      p2: 'I therefore request you to kindly permit the credit of my salary to the above ' + newBank + ' account from the month of ' + month + ' onwards. I shall be highly obliged for your kind consideration.',
+      thanks: 'Thanking you,',
+      closing: 'Yours faithfully,',
+      sig: sig
+    };
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function h(s) {
+    return esc(s).replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>');
+  }
+  function lines(a) { return a.map(h).join('<br>'); }
+
+  function render() {
+    var m = model();
+    var t = '<div class="addr"><p>' + lines(m.from) + '</p><p>' + lines(m.to) + '</p></div>' +
+      '<p class="center"><strong>' + h(m.through) + '</strong></p>' +
+      '<p class="subj"><strong>Subject:</strong><strong>' + h(m.subject.replace(/^Subject:\s*/, '')) + '</strong></p>' +
+      '<p>' + h(m.salutation) + '</p>' +
+      '<p class="para" style="text-indent:' + m.indent.css + '">' + h(m.p1) + '</p>' +
+      '<table>' + m.rows.map(function (r, i) {
+        var tag = i === 0 ? 'th' : 'td';
+        return '<tr>' + r.map(function (c) { return '<' + tag + '>' + h(c) + '</' + tag + '>'; }).join('') + '</tr>';
+      }).join('') + '</table>' +
+      '<p class="para" style="text-indent:' + m.indent.css + '">' + h(m.p2) + '</p>' +
+      '<p class="center">' + h(m.thanks) + '</p>' +
+      '<p class="right">' + h(m.closing) + '</p>' +
+      '<p class="right">' + m.sig.map(function (s) { return s ? h(s) : '<span class="sig-gap" style="display:block"></span>'; }).join('<br>').replace(/<br><span class="sig-gap"/g, '<span class="sig-gap"').replace(/<\/span><br>/g, '</span>') + '</p>' +
+      '<p class="date">' + h(m.date) + '</p>';
+    paper.innerHTML = t;
+    fit();
+  }
+  function fit() {
+    var box = paper.parentNode;
+    var s = Math.min(1, box.clientWidth / 794);
+    paper.style.transform = 'scale(' + s + ')';
+    box.style.height = Math.ceil(paper.offsetHeight * s) + 'px';
+  }
+  window.addEventListener('resize', fit);
+
+  function buildPdf(m) {
+    var jsPDF = window.jspdf.jsPDF;
+    var d = new jsPDF({ unit: 'pt', format: 'a4' });
+    var W = d.internal.pageSize.getWidth();
+    var H = d.internal.pageSize.getHeight();
+    var L = 62, R = W - 62, CW = R - L, TOP = 58, BOTTOM = H - 54, LH = 15.5;
+    var y = TOP;
+    d.setFontSize(12);
+    d.setDrawColor(110);
+
+    function need(hh) { if (y + hh > BOTTOM) { d.addPage(); y = TOP; } }
+    function block(arr, o) {
+      o = o || {};
+      d.setFont('times', o.bold ? 'bold' : 'normal');
+      var out = [];
+      arr.forEach(function (t) {
+        if (t === '') { out.push(''); return; }
+        d.splitTextToSize(t, CW).forEach(function (s) { out.push(s); });
+      });
+      need(out.length * LH);
+      out.forEach(function (s) {
+        if (s !== '') {
+          if (o.right) d.text(s, R, y + 11, { align: 'right' });
+          else if (o.center) d.text(s, W / 2, y + 11, { align: 'center' });
+          else d.text(s, L, y + 11);
+        }
+        y += (s === '' ? 14 : LH);
+      });
+      y += (o.gap == null ? 9 : o.gap);
+    }
+
+    var indPt = CW * m.indent.frac + m.indent.pt;
+    function para(text) {
+      d.setFont('times', 'normal');
+      var words = text.split(/\s+/).filter(Boolean);
+      var lines = [], cur = [], first = true;
+      words.forEach(function (w) {
+        var room = CW - (first ? indPt : 0);
+        if (cur.length && d.getTextWidth(cur.concat(w).join(' ')) > room) {
+          lines.push({ w: cur, first: first });
+          first = false;
+          cur = [w];
+        } else cur.push(w);
+      });
+      if (cur.length) lines.push({ w: cur, first: first, last: true });
+      need(lines.length * LH);
+      lines.forEach(function (ln) {
+        var x = L + (ln.first ? indPt : 0);
+        var width = CW - (ln.first ? indPt : 0);
+        if (!ln.last && ln.w.length > 1) {
+          var total = ln.w.reduce(function (a, w) { return a + d.getTextWidth(w); }, 0);
+          var gap = (width - total) / (ln.w.length - 1);
+          ln.w.forEach(function (w) { d.text(w, x, y + 11); x += d.getTextWidth(w) + gap; });
+        } else d.text(ln.w.join(' '), x, y + 11);
+        y += LH;
+      });
+      y += 9;
+    }
+
+    (function () {
+      d.setFont('times', 'normal');
+      d.setFontSize(14);
+      var AL = 17;
+      function widest(arr) { return Math.max.apply(null, arr.map(function (t) { return d.getTextWidth(t); })); }
+      var tw = widest(m.to) + 1;
+      var fw = Math.min(widest(m.from) + 1, CW - tw - 20);
+      var x2 = R - tw;
+      function wrap(arr, w) { var o = []; arr.forEach(function (t) { d.splitTextToSize(t, w).forEach(function (s) { o.push(s); }); }); return o; }
+      var a = wrap(m.from, fw), b = wrap(m.to, tw), n = Math.max(a.length, b.length);
+      need(n * AL);
+      a.forEach(function (s, i) { d.text(s, L, y + 12 + i * AL); });
+      b.forEach(function (s, i) { d.text(s, x2, y + 12 + i * AL); });
+      y += n * AL + 9;
+      d.setFontSize(12);
+    })();
+    block([m.through], { bold: true, center: true });
+    (function () {
+      d.setFont('times', 'bold');
+      var lab = 'Subject:', lw = d.getTextWidth(lab) + 6;
+      var ls = d.splitTextToSize(m.subject.replace(/^Subject:\s*/, ''), CW - lw);
+      need(ls.length * LH);
+      d.text(lab, L, y + 11);
+      ls.forEach(function (s, i) { d.text(s, L + lw, y + 11 + i * LH); });
+      y += ls.length * LH + 9;
+    })();
+    block([m.salutation]);
+    para(m.p1);
+
+    var cw = [137, 167, 167], pad = 6;
+    m.rows.forEach(function (r, i) {
+      d.setFont('times', i === 0 ? 'bold' : 'normal');
+      var cells = r.map(function (tx, c) { return d.splitTextToSize(tx || '', cw[c] - 2 * pad); });
+      var n = Math.max.apply(null, cells.map(function (a) { return a.length; }));
+      var rh = n * 14 + 10;
+      need(rh);
+      var x = L;
+      cells.forEach(function (ls, c) {
+        if (i === 0) { d.setFillColor(232, 236, 241); d.rect(x, y, cw[c], rh, 'FD'); }
+        else d.rect(x, y, cw[c], rh);
+        ls.forEach(function (s, k) { d.text(s, x + pad, y + 15 + k * 14); });
+        x += cw[c];
+      });
+      y += rh;
+    });
+    y += 12;
+
+    para(m.p2);
+    block([m.thanks], { center: true });
+    block([m.closing], { right: true, gap: 0 });
+    block(m.sig, { right: true, gap: 0 });
+    need(LH + 20);
+    y = Math.max(y + 20, BOTTOM - LH);
+    d.setFont('times', 'normal');
+    d.text(m.date, L, y + 11);
+    return d;
+  }
+
+  function say(msg) { statusEl.textContent = msg; }
+
+  btn.addEventListener('click', function () {
+    var m = model();
+    var open = m.rows.some(function (r) { return r.join(' ').indexOf('[') !== -1; }) ||
+      (m.p1 + m.subject).indexOf('[') !== -1;
+    var data;
+    try {
+      if (!window.jspdf) throw new Error('pdf library missing');
+      data = buildPdf(m).output('arraybuffer');
+    } catch (e) {
+      say('The PDF could not be created. Reload the page and try again.');
+      return;
+    }
+    if (!downloads) { say('Saving files is not available in this view. Open the page in claude.ai to download.'); return; }
+    downloads.save({ filename: 'Salary account change request.pdf', data: data }).then(function () {
+      say(open ? 'Downloaded. Some details were still blank and show in brackets.' : 'Downloaded.');
+    }).catch(function (e) {
+      var c = e && e.code;
+      if (c === 'declined') say('Download cancelled.');
+      else if (c === 'host_unavailable') say('This app cannot save files. Open the page in a browser or on a computer.');
+      else if (c === 'rate_limited') say('Please wait a moment and try again.');
+      else say('The download did not go through. Try again.');
+    });
+  });
+
+  ['oldIfsc', 'newIfsc'].forEach(function (id) {
+    el[id].addEventListener('blur', function () { el[id].value = el[id].value.trim().toUpperCase(); });
+  });
+  IDS.forEach(function (id) { el[id].addEventListener('input', render); el[id].addEventListener('change', render); });
+  render();
+
+  try {
+    if (window.claude && window.claude.use) {
+      window.claude.use('downloads').then(function (d) {
+        downloads = d;
+        if (!d) say('Saving files is not available in this view. Open the page in claude.ai to download.');
+      }).catch(function () {});
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body></html>
