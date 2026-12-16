@@ -1,7 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Salary account change letter</title>
 <meta name="claude:search" content="A form that writes a formal request letter to change the bank account where a government employee's salary is credited. Fill in names, bank branch, account number, IFSC and beneficiary number, watch the letter update beside the form, then download it as a PDF. Resembles an Indian office letter generator for a salary account change.">
-<meta name="claude:viewport-fit-sides" content="cover">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 /* Layout: form column on the left, live A4-style letter on the right; stacks on phones. */
@@ -160,6 +163,8 @@ button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
 
+</head>
+<body>
 <div class="wrap">
   <h1>Salary account change letter</h1>
   <p class="lede">Enter your details, check the letter on the right, then download it as a PDF. Anything left blank shows in brackets.</p>
@@ -454,7 +459,18 @@ button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
       say('The PDF could not be created. Reload the page and try again.');
       return;
     }
-    if (!downloads) { say('Saving files is not available in this view. Open the page in claude.ai to download.'); return; }
+    if (!downloads) {
+      try {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([data], { type: 'application/pdf' }));
+        a.download = 'Salary account change request.pdf';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        say(open ? 'Downloaded. Some details were still blank and show in brackets.' : 'Downloaded.');
+      } catch (e) { say('The download did not go through. Try again.'); }
+      return;
+    }
     downloads.save({ filename: 'Salary account change request.pdf', data: data }).then(function () {
       say(open ? 'Downloaded. Some details were still blank and show in brackets.' : 'Downloaded.');
     }).catch(function (e) {
@@ -476,11 +492,10 @@ button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
     if (window.claude && window.claude.use) {
       window.claude.use('downloads').then(function (d) {
         downloads = d;
-        if (!d) say('Saving files is not available in this view. Open the page in claude.ai to download.');
       }).catch(function () {});
     }
   } catch (e) {}
 })();
 </script>
-
-</body></html>
+</body>
+</html>
